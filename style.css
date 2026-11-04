@@ -1,0 +1,232 @@
+/* ============================================================================
+   Axora UI Stylesheet - Custom Themes & Animations
+   ============================================================================ */
+
+:root {
+    --bg-primary: #090A0F;
+    --bg-sidebar: #11131A;
+    --bg-card: rgba(22, 24, 34, 0.65);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-hover: rgba(255, 255, 255, 0.15);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-primary);
+    color: #F3F4F6;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Background Aurora Gradient */
+.ambient-curtain {
+    background: 
+        radial-gradient(ellipse 55% 45% at 45% 22%, rgba(92, 107, 192, 0.14) 0%, rgba(45, 55, 115, 0.05) 45%, transparent 80%),
+        radial-gradient(ellipse 35% 60% at 38% 10%, rgba(255, 255, 255, 0.05) 0%, transparent 70%),
+        linear-gradient(180deg, #0D0F17 0%, #08090C 100%);
+}
+
+/* Light streak aesthetic */
+.light-streak {
+    position: absolute;
+    top: -15%;
+    left: 36%;
+    width: 180px;
+    height: 75%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.055) 0%, rgba(148,163,255,0.02) 60%, transparent 100%);
+    filter: blur(42px);
+    transform: rotate(-8deg);
+    pointer-events: none;
+}
+
+/* Center 3D Iridescent Floating Sphere */
+.orb-container {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 9999px;
+    padding: 2px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.35) 100%);
+    box-shadow: 
+        0 12px 35px -5px rgba(80, 110, 255, 0.25),
+        0 0 25px rgba(255, 190, 160, 0.12),
+        inset 0 0 12px rgba(255, 255, 255, 0.4);
+    animation: orbFloat 6s ease-in-out infinite;
+}
+
+.orb-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    position: relative;
+    overflow: hidden;
+    background: 
+        radial-gradient(circle at 75% 32%, #FFE5CA 0%, rgba(255, 210, 175, 0.7) 24%, transparent 55%),
+        radial-gradient(circle at 28% 35%, #2D388A 0%, #4F74E3 32%, transparent 65%),
+        radial-gradient(circle at 65% 78%, #E07A9B 0%, #8A5CF6 40%, transparent 70%),
+        radial-gradient(circle at 30% 75%, #7CE0F9 0%, transparent 55%),
+        linear-gradient(135deg, #2b3252 0%, #8399c9 50%, #e8b598 100%);
+    background-size: 140% 140%;
+    animation: orbMorph 8s ease-in-out infinite alternate;
+}
+
+.orb-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: radial-gradient(circle at 30% 22%, rgba(255,255,255,0.45) 0%, transparent 45%);
+    box-shadow: inset 0 -6px 14px rgba(15, 20, 45, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Pulsing state when AI is generating */
+.orb-thinking {
+    animation: orbPulse 1.4s ease-in-out infinite !important;
+    box-shadow: 
+        0 0 40px rgba(99, 102, 241, 0.65),
+        0 0 70px rgba(236, 72, 153, 0.35),
+        inset 0 0 18px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes orbFloat {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50% { transform: translateY(-6px) scale(1.02); }
+}
+
+@keyframes orbMorph {
+    0% { background-position: 0% 20%; transform: rotate(0deg) scale(1); }
+    50% { background-position: 100% 80%; transform: rotate(8deg) scale(1.05); }
+    100% { background-position: 20% 100%; transform: rotate(-5deg) scale(1); }
+}
+
+@keyframes orbPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.12) rotate(180deg); }
+}
+
+/* Glassmorphism containers */
+.glass-panel {
+    background: rgba(18, 20, 28, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border-subtle);
+}
+
+.glass-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-pill:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.glass-pill.active-mode {
+    background: rgba(99, 102, 241, 0.18);
+    border-color: rgba(129, 140, 248, 0.5);
+    color: #C7D2FE;
+}
+
+/* Custom modern scrollbars */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* Thinking Indicator Animations */
+.shimmer-text {
+    background: linear-gradient(90deg, #9CA3AF 0%, #FFFFFF 50%, #9CA3AF 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerMove 2s linear infinite;
+}
+
+@keyframes shimmerMove {
+    to { background-position: 200% center; }
+}
+
+.thinking-dot {
+    animation: dotBounce 1.4s infinite ease-in-out both;
+}
+.thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+.thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.4); opacity: 0.35; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+/* Markdown typography styling inside chat */
+.prose-ai p { 
+    margin-bottom: 0.75rem; 
+    line-height: 1.65; 
+}
+.prose-ai p:last-child { 
+    margin-bottom: 0; 
+}
+.prose-ai ul, .prose-ai ol { 
+    margin: 0.5rem 0 0.85rem 1.25rem; 
+}
+.prose-ai ul { 
+    list-style-type: disc; 
+}
+.prose-ai ol { 
+    list-style-type: decimal; 
+}
+.prose-ai li { 
+    margin-bottom: 0.35rem; 
+    line-height: 1.6; 
+}
+.prose-ai h1, .prose-ai h2, .prose-ai h3 { 
+    font-weight: 600; 
+    color: #FFFFFF; 
+    margin-top: 1.1rem; 
+    margin-bottom: 0.5rem; 
+}
+.prose-ai code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: rgba(255, 255, 255, 0.09);
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    color: #E0E7FF;
+}
+.prose-ai pre {
+    background: #07080C !important;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    margin: 0.85rem 0;
+}
+.prose-ai pre code {
+    background: transparent;
+    padding: 0;
+    color: #D1D5DB;
+    font-size: 0.82rem;
+}
+.prose-ai strong { 
+    color: #FFFFFF; 
+    font-weight: 600; 
+}
+.prose-ai blockquote {
+    border-left: 3px solid #6366F1;
+    padding-left: 0.85rem;
+    color: #9CA3AF;
+    margin: 0.75rem 0;
+}
