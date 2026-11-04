@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axora — AI Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen w-screen flex overflow-hidden select-none sm:select-auto">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-full opacity-0 transition-all duration-300 glass-panel px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 max-w-xs pointer-events-none">
+        <i id="toast-icon" class="ph-fill ph-sparkle text-indigo-400 text-lg"></i>
+        <span id="toast-text" class="text-xs font-medium text-gray-200">Action completed</span>
+    </div>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] bg-[#111319] border-r border-white/[0.06] flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+        
+        <div class="p-4 flex flex-col flex-1 min-h-0">
+            <!-- Brand Header -->
+            <div class="flex items-center justify-between px-1.5 mb-5">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="startNewChat()">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
+                        <path d="M16 4L5 27H10.5L16 14.5L21.5 27H27L16 4Z" fill="currentColor"/>
+                        <path d="M11.5 21.5H20.5L22.5 26H9.5L11.5 21.5Z" fill="currentColor" fill-opacity="0.45"/>
+                    </svg>
+                    <span class="text-[19px] font-bold tracking-tight text-white">Axora</span>
+                </div>
+
+                <div class="flex items-center gap-1">
+                    <button onclick="startNewChat()" title="New Chat" class="w-8 h-8 rounded-lg hover:bg-white/5 flex items-center justify-center text-gray-400 hover:text-white transition">
+                        <i class="ph ph-plus text-base"></i>
+                    </button>
+                    <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg hover:bg-white/5 flex items-center justify-center text-gray-400 hover:text-white transition">
+                        <i class="ph ph-x text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Chats -->
+            <div class="relative mb-5">
+                <i class="ph ph-magnifying-glass text-gray-400 text-sm absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input 
+                    id="sidebar-search"
+                    type="text" 
+                    placeholder="Search chats" 
+                    class="w-full bg-[#1A1D26] text-xs text-gray-200 placeholder-gray-400 pl-9 pr-4 py-2.5 rounded-xl border border-white/[0.05] focus:outline-none focus:border-white/15 transition"
+                />
+            </div>
+
+            <!-- Home Button -->
+            <nav class="space-y-1 mb-5">
+                <button onclick="startNewChat()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-[13px] font-medium text-white bg-white/[0.06] transition">
+                    <i class="ph ph-house text-base text-gray-300"></i>
+                    <span>Home</span>
+                </button>
+            </nav>
+
+            <!-- Saved Chat History -->
+            <div id="sidebar-history-container" class="flex-1 overflow-y-auto pr-1 space-y-4">
+                <!-- Populated from LocalStorage -->
+            </div>
+        </div>
+
+        <!-- User Profile Footer -->
+        <div class="p-3.5 border-t border-white/[0.05]">
+            <div class="flex items-center gap-2.5 p-1.5 rounded-xl">
+                <img 
+                    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" 
+                    onerror="this.src='https://placehold.co/80x80/27272a/ffffff?text=RA'"
+                    alt="Rukshan Amodya" 
+                    class="w-8 h-8 rounded-full object-cover ring-1 ring-white/15 shrink-0"
+                />
+                <div class="truncate">
+                    <p class="text-xs font-medium text-gray-200 truncate">Rukshan Amodya</p>
+                    <p class="text-[11px] text-gray-500">Free Plan</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN CHAT WORKSPACE ================= -->
+    <main class="flex-1 ambient-curtain relative flex flex-col h-full overflow-hidden">
+        <div class="light-streak"></div>
+
+        <!-- Top Header Bar -->
+        <header class="h-16 px-4 sm:px-7 flex items-center justify-between z-20 shrink-0">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleMobileSidebar(true)" class="lg:hidden w-9 h-9 rounded-xl glass-pill flex items-center justify-center text-gray-300 hover:text-white">
+                    <i class="ph ph-list text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= CHAT & HERO AREA ================= -->
+        <div id="workspace-scroll" class="flex-1 overflow-y-auto px-4 sm:px-8 flex flex-col items-center justify-center relative z-10">
+            
+            <div id="center-stage" class="w-full max-w-[780px] mx-auto flex flex-col items-center my-auto py-4 transition-all duration-300">
+                
+                <!-- 1. HERO GREETING -->
+                <div id="hero-greeting" class="flex flex-col items-center text-center mb-8">
+                    <div id="hero-orb" class="orb-container mb-7">
+                        <div class="orb-inner"></div>
+                    </div>
+
+                    <h1 id="greeting-title" class="text-2xl sm:text-[31px] font-semibold tracking-tight text-white leading-snug">
+                        Good Evening, Rukshan Amodya.
+                    </h1>
+                    <h2 class="text-xl sm:text-[29px] font-semibold tracking-tight text-white/95 mt-0.5">
+                        Can I help you with anything ?
+                    </h2>
+                </div>
+
+                <!-- 2. ACTIVE CHAT MESSAGES -->
+                <div id="chat-messages-wrapper" class="w-full hidden flex-col space-y-5 mb-6 max-h-[58vh] sm:max-h-[62vh] overflow-y-auto pr-1">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- 3. MAIN INPUT BOX -->
+                <div class="w-full glass-panel rounded-[20px] p-3.5 sm:p-4 shadow-2xl border border-white/[0.08] focus-within:border-white/[0.18] transition-all">
+                    
+                    <!-- Attached Image Preview -->
+                    <div id="attachment-preview-bar" class="hidden items-center gap-3 mb-2.5 pb-2.5 border-b border-white/[0.06]">
+                        <div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/15">
+                            <img id="attachment-preview-img" src="" class="w-full h-full object-cover" alt="Attachment" />
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p id="attachment-name" class="text-xs font-medium text-gray-200 truncate">image.png</p>
+                            <p class="text-[10px] text-indigo-400">Ready for image analysis</p>
+                        </div>
+                        <button onclick="removeAttachment()" class="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-gray-400 hover:text-white">
+                            <i class="ph ph-x text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Textarea -->
+                    <textarea 
+                        id="chat-input"
+                        rows="2"
+                        placeholder="Message AI Chat..."
+                        class="w-full bg-transparent text-xs sm:text-[13.5px] text-gray-100 placeholder-gray-400 focus:outline-none resize-none leading-relaxed"
+                    ></textarea>
+
+                    <!-- Bottom Action Bar -->
+                    <div class="flex items-center justify-between gap-2 mt-3 pt-1 flex-wrap sm:flex-nowrap">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+                            
+                            <button onclick="document.getElementById('file-upload').click()" title="Attach an image" class="w-8 h-8 rounded-lg glass-pill flex items-center justify-center text-gray-300 hover:text-white">
+                                <i class="ph ph-paperclip text-sm"></i>
+                            </button>
+
+                            <button id="btn-mode-search" onclick="toggleSearchMode()" class="glass-pill px-3 py-1.5 rounded-lg flex items-center gap-2 text-[11.5px] font-medium text-gray-300">
+                                <i class="ph ph-globe text-sm text-gray-300"></i>
+                                <span>Search the web</span>
+                            </button>
+                        </div>
+
+                        <!-- Send Button -->
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button id="send-btn" onclick="handleSendMessage()" title="Send Message" class="w-8 h-8 rounded-lg glass-pill hover:bg-indigo-600/30 flex items-center justify-center text-gray-200 hover:text-white transition">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                    <line x1="4" y1="10" x2="4" y2="14"></line>
+                                    <line x1="8" y1="7" x2="8" y2="17"></line>
+                                    <line x1="12" y1="4" x2="12" y2="20"></line>
+                                    <line x1="16" y1="8" x2="16" y2="16"></line>
+                                    <line x1="20" y1="10" x2="20" y2="14"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. QUICK SUGGESTION CARDS -->
+                <div id="feature-cards-row" class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4">
+                    <div onclick="quickPrompt('Create a Smart Budget plan that fits my lifestyle, including 50/30/20 allocation and practical savings tips.')" class="glass-panel rounded-[18px] p-4 sm:p-5 cursor-pointer hover:border-white/20 hover:bg-white/[0.04] transition group">
+                        <h3 class="text-xs sm:text-[13.5px] font-semibold text-white group-hover:text-indigo-300 transition">Smart Budget</h3>
+                        <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">
+                            A budget that fits your lifestyle, not the other way around
+                        </p>
+                    </div>
+
+                    <div onclick="quickPrompt('Explain how financial and business Analytics can empower smarter decision-making with real examples.')" class="glass-panel rounded-[18px] p-4 sm:p-5 cursor-pointer hover:border-white/20 hover:bg-white/[0.04] transition group">
+                        <h3 class="text-xs sm:text-[13.5px] font-semibold text-white group-hover:text-indigo-300 transition">Analytics</h3>
+                        <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">
+                            Analytics empowers individuals and businesses to make smarter
+                        </p>
+                    </div>
+
+                    <div onclick="quickPrompt('Analyze modern Spending habits and give me 5 actionable strategies to optimize my monthly cash flow.')" class="glass-panel rounded-[18px] p-4 sm:p-5 cursor-pointer hover:border-white/20 hover:bg-white/[0.04] transition group">
+                        <h3 class="text-xs sm:text-[13.5px] font-semibold text-white group-hover:text-indigo-300 transition">Spending</h3>
+                        <p class="text-[11px] text-gray-400 mt-1.5 leading-relaxed">
+                            Spending is the way individuals and businesses use their financial
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
